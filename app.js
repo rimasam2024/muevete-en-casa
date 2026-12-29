@@ -96,7 +96,7 @@ function ask(title, options, help = '', back) {
 }
 
 function onboarding() {
-  const p = {};
+  const p = { sharing: getProfile()?.sharing ?? true }; // se comparte salvo que lo pause
   const yesNo = (key, title, help) => (next, back) => ask(title, [['Sí', () => { p[key] = true; next(); }], ['No', () => { p[key] = false; next(); }]], help, back);
   const pick = (key, title, options) => (next, back) => ask(title, options.map(([l, v]) => [l, () => { p[key] = v; next(); }]), '', back);
   const editing = !!getProfile();
@@ -104,6 +104,7 @@ function onboarding() {
     (next) => show(`<h1>Vamos a moverte sin cargar el hombro</h1>
       <p>Esta app trabaja piernas, glúteos y equilibrio. <strong>No trata lesiones del hombro</strong> ni sustituye a un médico o fisioterapeuta.</p>
       <p class="soft">Te hago unas preguntas cortas para preparar tus sesiones.</p>
+      <p class="soft">Quien te acompaña verá tus entrenos. Puedes pausarlo cuando quieras con el botón «Compartir».</p>
       <div class="bottom">${btn('go', 'Empezar', 'main')}${editing ? btn('back', 'Volver', 'quiet') : ''}</div>`, { go: next, back: home }),
     pick('shoulder', '¿Qué hombro te molesta?', [['El izquierdo', 'izquierdo'], ['El derecho', 'derecho'], ['Los dos', 'los dos']]),
     (next, back) => askPain('¿Cuánto te duele un día normal?', 'El hombro, sin hacer ejercicio.', (n) => { p.usualPain = n; next(); }, back),
@@ -114,8 +115,6 @@ function onboarding() {
     yesNo('band', '¿Tienes bandas elásticas para las piernas?'),
     yesNo('step', '¿Tienes un escalón bajo y firme?'),
     pick('level', '¿Cómo empiezas?', [['Desde cero', 'suave'], ['Ya me muevo algo', 'medio']]),
-    (next, back) => ask('¿Quieres compartir tus entrenos?', [['Sí, compartir', () => { p.sharing = true; next(); }], ['No por ahora', () => { p.sharing = false; next(); }]],
-      'La persona que te acompaña verá cuándo entrenas y cómo va el hombro. Puedes pausarlo cuando quieras.', back),
   ];
   const run = (i) => (i < steps.length ? steps[i](() => run(i + 1), () => run(i - 1)) : (saveProfile(p), home()));
   run(0);
